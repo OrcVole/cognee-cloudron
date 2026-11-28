@@ -38,6 +38,22 @@ export PYTHONUNBUFFERED=1
 set -a; . /app/data/.secrets/env; set +a
 export DEFAULT_USER_EMAIL="$(cat /app/data/admin-email)"
 
+# Installs on the local embedding model stay on bge-small (see bin/embedding-default.py). This must come before the
+# migrations below: one of them re-embeds every bge-small dataset when no embedding model is named. A user who
+# names a model, or sets a language model key, is left as upstream leaves them.
+embedding=$(gosu cloudron:cloudron env HOME=/app/data/home python /app/code/bin/embedding-default.py)
+case "${embedding##*$'\n'}" in
+  pin)
+    export EMBEDDING_PROVIDER=fastembed EMBEDDING_MODEL=BAAI/bge-small-en-v1.5 EMBEDDING_DIMENSIONS=384
+    echo "No embedding setting and no language model key: using the local embedding model BAAI/bge-small-en-v1.5."
+    ;;
+  keep) ;;
+  *)
+    echo "Could not decide which embedding model applies; not starting." >&2
+    exit 1
+    ;;
+esac
+
 gosu cloudron:cloudron env HOME=/app/data/home python - <<'PYTHON'
 import asyncio
 

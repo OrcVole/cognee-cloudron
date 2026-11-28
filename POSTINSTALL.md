@@ -17,13 +17,19 @@ together) into `/app/models`. They are **not included in backups** (they are lar
 a restore the first `cognify` downloads them again and needs outbound internet access, as it does on a new
 install. Later runs reuse them.
 
+The local embedding model is `BAAI/bge-small-en-v1.5` (384 dimensions). Cognee 1.6.11 made a larger model its
+default; this package keeps the previous one while there is no embedding setting and no language model key.
+
 ## Add a language model (optional)
 
 Without one, entities are extracted by the small local model and answer-style searches are unavailable.
 With a language model **and** an embedding endpoint configured, neither local model is downloaded or loaded: a
 348-document run this way left the model folder empty and the app at about 2.4 GB, against 5.3 GB with the local
-models. The memory limit can then be lowered. With a language model but the default embedder, only the small
-embedding model (about 65 MB) is fetched.
+models. The memory limit can then be lowered. With a language model and **no** embedding setting, Cognee does
+not use the local embedding model: it embeds through OpenAI with the language model key, and with a provider other
+than OpenAI it refuses to ingest until embedding settings are given. If the app already holds data embedded
+locally, add `EMBEDDING_PROVIDER=fastembed` and `EMBEDDING_MODEL=BAAI/bge-small-en-v1.5` together with the language
+model settings to go on using it.
 To use any OpenAI-compatible endpoint, set these in the app's environment and restart:
 
 ```text

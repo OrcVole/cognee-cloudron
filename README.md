@@ -2,7 +2,7 @@
 
 A [Cloudron](https://www.cloudron.io) package for [Cognee](https://github.com/topoteretes/cognee), an
 open-source memory layer for AI agents: documents go in, a knowledge graph and a vector index come out,
-and agents query them. This repository packages upstream release **v1.6.8** (commit `069f3cc`) on
+and agents query them. This repository packages upstream release **v1.6.11** (commit `c78a56f`) on
 `cloudron/base` 6.0.1. It contains no upstream source; the image build fetches it at the pinned commit.
 
 ![The Mindmap of a small demo dataset](screenshots/mindmap.png)
@@ -43,6 +43,7 @@ Sign-in is by email and password only. There is no single sign-on and no mail.
 | `start.sh` | creates directories and secrets once, then starts supervisor |
 | `supervisord.conf`, `nginx.conf` | the three processes and the front proxy |
 | `run-backend.sh`, `run-ui.sh` | environment for each process, read fresh at every start |
+| `bin/embedding-default.py` | tells `run-backend.sh` to keep the `bge-small` embedding model when there is no embedding setting and no language model key |
 | `set-admin-email.sh` | renames the administrator in the database and the stored address together |
 
 ## Test

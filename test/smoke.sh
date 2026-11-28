@@ -97,6 +97,19 @@ c=$(code -m 2400 -X POST -H "$H" -H 'Content-Type: application/json' -d '{"datas
 hits=$(curl -s -m 300 -X POST -H "$H" -H 'Content-Type: application/json' \
     -d '{"searchType":"CHUNKS","query":"Who designed the Analytical Engine?","datasets":["smoke"]}' "$B/api/v1/search")
 echo "$hits" | grep -q 'Babbage' && ok "search finds the documents" || bad "search found nothing: ${hits:0:200}"
+# Keyless installs stay on bge-small (bin/embedding-default.py): on upstream's own default every existing dataset
+# would be re-embedded at the next update.
+rec=$(podman exec "$ID-pg" psql -U cognee -d cognee -tAc "select distinct concat_ws('|', vector_database_connection_info->>'embedding_model', vector_database_connection_info->>'embedding_dimensions') from dataset_database where vector_database_connection_info->>'embedding_model' is not null")
+[ "$rec" = "BAAI/bge-small-en-v1.5|384" ] && ok "keyless datasets use BAAI/bge-small-en-v1.5 (384)" || bad "keyless dataset record is '$rec'"
+[ -z "$(podman exec "$ID" find /app/models -iname '*pplx*' 2>&1)" ] \
+    && ok "upstream's new default embedding model was not downloaded" || bad "a pplx-embed model is in /app/models"
+for want in "-|pin" "EMBEDDING_BATCH_SIZE=16|pin" "LLM_API_KEY=placeholder|keep" "EMBEDDING_MODEL=BAAI/bge-base-en-v1.5|keep" \
+            "EMBEDDING_ENDPOINT=https://embeddings.example.com/v1|keep" "LLM_PROVIDER=llama_cpp|keep"; do
+    set_=(); [ "${want%|*}" = - ] || set_=(-e "${want%|*}")
+    got=$(podman run --rm --network none --read-only --tmpfs /tmp -e HOME=/tmp "${set_[@]}" \
+        --entrypoint /app/code/.venv/bin/python "$IMG" /app/code/bin/embedding-default.py 2>/dev/null | tail -n 1)
+    [ "$got" = "${want#*|}" ] && ok "embedding default with ${want%|*}: ${got}" || bad "embedding default with ${want%|*}: got '$got', want ${want#*|}"
+done
 podman logs "$ID" 2>&1 | grep -qiE 'pip install|uv pip install|GlinerInstallError|installing the gliner' \
     && bad "something was installed at runtime" || ok "nothing installed at runtime"
 # start.sh creates both directories empty, so require files in each, not the directories.
