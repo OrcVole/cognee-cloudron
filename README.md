@@ -2,8 +2,8 @@
 
 A [Cloudron](https://www.cloudron.io) package for [Cognee](https://github.com/topoteretes/cognee), an
 open-source memory layer for AI agents: documents go in, a knowledge graph and a vector index come out,
-and agents query them. This repository packages upstream release **v1.6.11** (commit `c78a56f`) on
-`cloudron/base` 6.0.1. It contains no upstream source; the image build fetches it at the pinned commit.
+and agents query them. This repository packages upstream release **v1.6.12** (commit `ceca617`) on
+`cloudron/base` 6.0.2. It contains no upstream source; the image build fetches it at the pinned commit.
 
 ![The Mindmap of a small demo dataset](screenshots/mindmap.png)
 

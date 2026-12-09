@@ -1,8 +1,8 @@
 {
   "id": "io.github.orcvole.cognee",
   "title": "Cognee",
-  "version": "0.1.4",
-  "upstreamVersion": "1.6.11",
+  "version": "0.1.5",
+  "upstreamVersion": "1.6.12",
   "manifestVersion": 2,
   "minBoxVersion": "10.0.0",
   "httpPort": 8080,
@@ -57,7 +57,7 @@
       "message": "Optional: point Cognee at a language model (LLM_PROVIDER, LLM_ENDPOINT, LLM_MODEL, LLM_API_KEY) for richer extraction; without one it extracts with the local GLiNER model. See POSTINSTALL.md."
     }
   },
-  "dockerImage": "ghcr.io/orcvole/cognee-cloudron@sha256:b84f72dadfd23c41d54b127c87eda26d8fa189c4602162ef696941f8c19b163c",
+  "dockerImage": "ghcr.io/orcvole/cognee-cloudron@sha256:41ba0d589033aaad8a4817f44d246ee302ab21c5dddd06084b4c08dbe226bafb",
   "persistentDirs": [
     "/app/models"
   ]

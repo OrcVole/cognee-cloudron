@@ -1,3 +1,13 @@
+[0.1.5]
+* Update Cognee 1.6.11 to 1.6.12 (commit ceca617). Upstream's notes cite no security advisory.
+* **One-way change on the first start.** Cognee 1.6.12 removes the vector collection that held the text of every graph edge (`EdgeType_relationship_name`): search no longer reads it, and upstream's migration deletes it from each dataset's vector store. It frees space (it was often the largest collection of a dataset) and cannot be undone, so a rollback to 0.1.4 after this start has no edge-text vectors. Restoring a backup taken before the update brings them back. Other data is not touched.
+* Database migrations on the first start: one new table for browser sign-in refresh tokens (additive). Upstream's two other new migrations, which convert a Postgres-hosted graph and rebuild pgvector indexes, do nothing here: this package keeps the graph and the vectors in files under `/app/data`.
+* Sign-in in the web interface now keeps you signed in past the first hour by exchanging a refresh token, which ends when you have been idle too long or change your password.
+* The health check no longer produces a trace. Cloudron polls `/health` every 10 seconds, and on an install connected to Langfuse each poll became a trace (8,640 a day). `/health` now answers from the API's root route, which runs no database query. The health check therefore no longer proves that the graph store is reachable. If you set `COGNEE_TRACING_ENABLED=false` only to avoid these traces, you can remove it.
+* Other upstream changes: Azure Blob Storage backend and a limit on which databases can live on object stores (neither is used here); more reliable Slack and Asana connectors; a vector rewrite no longer loses rows; blank session ids are treated as no session; Postgres graph upgrades are safer (not used here).
+* Node.js 22.24.0 (upstream security release of 7 December 2026).
+* Base image cloudron/base 6.0.2 (Ubuntu security updates).
+
 [0.1.4]
 * Cloudron 10.2.0 refuses requests over 100 MiB for this app.
 * Seen in testing: without a route to the internet, processing a document returned an error, and with one it

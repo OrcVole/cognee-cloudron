@@ -8,7 +8,7 @@ box. **The box is the authority, not the docs.**
 
 Cognee is an open-source memory layer for AI agents: documents go in, a knowledge graph and a vector index come
 out. This package runs upstream's API and its Next.js web interface behind one address, from upstream release
-**1.6.11** (commit `c78a56f`), on `cloudron/base` 6.0.1. It contains no upstream source; the image build fetches
+**1.6.12** (commit `ceca617`), on `cloudron/base` 6.0.2. It contains no upstream source; the image build fetches
 it at the pinned commit.
 
 | Process | Role | Port (localhost) |
@@ -45,15 +45,18 @@ and anything behind a commercial licence.
 - **`memoryLimit` 8 GiB**, measured ([ADR-0003](docs/decisions/0003-memory-limit.md)).
 - **Sign-in is email and password**, with no single sign-on, because upstream has none to wire to
   ([ADR-0004](docs/decisions/0004-auth-topology.md)). `proxyAuth` would lock out the API keys agents use.
-- **Health check** `/health`, answered by the API through nginx without a session.
+- **Health check** `/health`, answered by nginx forwarding to the API's static root route (`/`) without a session, so a
+  poll runs no database query and leaves no trace (0.1.5). It no longer proves the graph store is reachable.
 - **First login** uses the administrator address the install starts with. The post-install checklist asks the
   operator to set a real one with `set-admin-email.sh`.
 
 ## Pinned upstream
 
-- `cloudron/base:6.0.1@sha256:7b1e729960c3ca312d26e886917ba89483241bba0219ff292858e10d9d5768ee`
-- Cognee 1.6.11, commit `c78a56ff4a705a6f46090a1fe6a3a9737f45e17b`, Apache-2.0.
-- The Ladybug extension repository image, `uv` and the Node build image, each by digest in the `Dockerfile`.
+- `cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b`
+- Cognee 1.6.12, commit `ceca6179974e606842d07c1c8f3d09a676303f78`, Apache-2.0.
+- The Ladybug extension repository image and `uv`, each by digest in the `Dockerfile`.
+- Node.js 22.24.0 (the 7 December 2026 security release), unpacked from nodejs.org's official tarball on `cloudron/base` in the `ui` stage and checked
+  against its SHA-256 there; the Docker image for it was not published yet. It builds the interface and is copied in as the runtime's `node`.
 
 ## Build shape
 

@@ -6,7 +6,7 @@
 #
 # Runs the image the way the platform does: read-only root filesystem, writable /app/data, /tmp and
 # /run, a real PostgreSQL, and the platform's database variables. Then, in order:
-#   health answers 200 on /health and NOT on a wrong path (a check that cannot fail is not a check);
+#   health answers 200 on /health (the API's static root message since 0.1.5) and NOT on a wrong path (a check that cannot fail is not a check);
 #   self-registration is refused (403); four interface routes that require sign-in
 #   refuse an anonymous request (401); the administrator signs in with the generated
 #   password, and a wrong password is refused; three documents are added, cognify runs with no language
@@ -47,6 +47,8 @@ start_app() {
 
 if start_app; then ok "health 200 within 6 minutes of start"; else bad "health never answered 200"; podman logs --tail 60 "$ID"; exit 1; fi
 [ "$(code "$B/health-wrong-path")" != 200 ] && ok "a wrong path is not 200" || bad "a wrong path answered 200"
+# 0.1.5: /health answers from the API's root route (no database query, so no trace on a Langfuse-wired install).
+curl -s "$B/health" | grep -q 'I am alive' && ok "/health answers the API's static root message (no database query)" || bad "/health is not the static root answer"
 [ "$(code -X POST -H 'Content-Type: application/json' -d '{"email":"x@example.com","password":"Password123!"}' "$B/api/v1/auth/register")" = 403 ] \
     && ok "self-registration refused (403)" || bad "self-registration was not refused"
 for p in /api/visualize /api/schema/inventory /api/schema/provenance /api/schema-provenance; do

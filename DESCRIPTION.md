@@ -1,4 +1,4 @@
-<upstream>1.6.11</upstream>
+<upstream>1.6.12</upstream>
 
 # Cognee
 
