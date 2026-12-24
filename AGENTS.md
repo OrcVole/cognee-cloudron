@@ -8,7 +8,7 @@ box. **The box is the authority, not the docs.**
 
 Cognee is an open-source memory layer for AI agents: documents go in, a knowledge graph and a vector index come
 out. This package runs upstream's API and its Next.js web interface behind one address, from upstream release
-**1.6.12** (commit `ceca617`), on `cloudron/base` 6.0.2. It contains no upstream source; the image build fetches
+**1.6.19** (commit `8cbd05c`), on `cloudron/base` 6.0.3. It contains no upstream source; the image build fetches
 it at the pinned commit.
 
 | Process | Role | Port (localhost) |
@@ -52,8 +52,8 @@ and anything behind a commercial licence.
 
 ## Pinned upstream
 
-- `cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b`
-- Cognee 1.6.12, commit `ceca6179974e606842d07c1c8f3d09a676303f78`, Apache-2.0.
+- `cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979`
+- Cognee 1.6.19, commit `8cbd05c2780a4855a10419054de1f81e15f8f3a1`, Apache-2.0.
 - The Ladybug extension repository image and `uv`, each by digest in the `Dockerfile`.
 - Node.js 22.24.0 (the 7 December 2026 security release), unpacked from nodejs.org's official tarball on `cloudron/base` in the `ui` stage and checked
   against its SHA-256 there; the Docker image for it was not published yet. It builds the interface and is copied in as the runtime's `node`.

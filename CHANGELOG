@@ -1,3 +1,11 @@
+[0.1.6]
+* Update Cognee 1.6.12 to 1.6.19 (commit 8cbd05c).
+* Security fixes from upstream: a caller over the network can no longer make the server ingest a database on a private or local address; a repository clone token is no longer echoed back in error responses; auth tokens and API keys are kept out of logs; skill upload paths are checked before files are staged.
+* Database changes run on the first start: new tables for the Open Memory Protocol and a `datasets.acl_version` column; edge-evidence rows that point at chunks which no longer exist are deleted (one-way); staging databases of database or connector imports are renamed from the dataset's name to its id. After that rename, going back to 0.1.5 and running a partial sync can delete previously imported documents: restore the backup taken before the update instead.
+* Changed defaults from upstream: a search with no dataset named now looks in the 3 closest datasets (was 1); recall on an empty dataset answers with a marker instead of an error; the default limit of API keys per user is 100.
+* Upstream reworked how code repositories are built (they now go through add and cognify).
+* Base image cloudron/base 6.0.3.
+
 [0.1.5]
 * Update Cognee 1.6.11 to 1.6.12 (commit ceca617). Upstream's notes cite no security advisory.
 * **One-way change on the first start.** Cognee 1.6.12 removes the vector collection that held the text of every graph edge (`EdgeType_relationship_name`): search no longer reads it, and upstream's migration deletes it from each dataset's vector store. It frees space (it was often the largest collection of a dataset) and cannot be undone, so a rollback to 0.1.4 after this start has no edge-text vectors. Restoring a backup taken before the update brings them back. Other data is not touched.

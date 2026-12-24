@@ -1,4 +1,4 @@
-# Ladybug extension image: digest is the one upstream's v1.6.12 Dockerfile pins (unchanged since v1.6.8; read from the v1.6.12 tag, 2026-12-09); it carries the v0.22.0 JSON extension that ladybug 0.22.3 requests.
+# Ladybug extension image: digest is the one upstream's v1.6.19 Dockerfile pins (unchanged since v1.6.8; read from the v1.6.19 tag, 2026-12-24); it carries the v0.22.0 JSON extension that ladybug 0.22.3 requests.
 FROM ghcr.io/ladybugdb/extension-repo@sha256:2ab4c9473d4152ccd40effcc185cab699ab4c2716065854a9823ce3d61afc582 AS ladybug-extensions
 RUN mkdir -p /bundle && cd /usr/share/nginx/html && \
     for f in v*/linux_*/json/libjson.lbug_extension; do \
@@ -8,9 +8,9 @@ RUN mkdir -p /bundle && cd /usr/share/nginx/html && \
 
 FROM ghcr.io/astral-sh/uv:0.12.22@sha256:f513a91fc62fe7c17567eee97230dd198e43edb8a9fbecca843714a4358fe1bc AS uvbin
 
-FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b AS src
+FROM docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979 AS src
 WORKDIR /src
-RUN git init && git remote add origin https://github.com/topoteretes/cognee.git && git fetch --depth 1 origin ceca6179974e606842d07c1c8f3d09a676303f78 && git checkout FETCH_HEAD \
+RUN git init && git remote add origin https://github.com/topoteretes/cognee.git && git fetch --depth 1 origin 8cbd05c2780a4855a10419054de1f81e15f8f3a1 && git checkout FETCH_HEAD \
     # Upstream's offline benchmark reference results (about 6 MB, 58 files) are not used by the running server and are left out
     # of the image: one of them contains incidental text that the release secret scan flags. The test makes this loud if upstream moves them.
  && rm -rf cognee/eval_framework/*/report_artifacts \
@@ -18,7 +18,7 @@ RUN git init && git remote add origin https://github.com/topoteretes/cognee.git 
 
 # Official Node.js 22.24.0 (security release 2026-12-07) from nodejs.org, checked against the release's SHASUMS256.txt,
 # whose signature was verified with the Node release keys (estate evidence). Same paths as the official Docker image.
-FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b AS ui
+FROM docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979 AS ui
 ARG NODE_VERSION=22.24.0
 ARG NODE_SHA256=d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2
 RUN set -eux; curl -fsSL -o /tmp/node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"; \
@@ -30,7 +30,7 @@ WORKDIR /ui
 ENV NEXT_PUBLIC_IS_CLOUD_ENVIRONMENT=false NEXT_TELEMETRY_DISABLED=1
 RUN npm ci && npm run build
 
-FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b AS py
+FROM docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979 AS py
 RUN apt-get update && apt-get install -y build-essential gcc clang cmake libpq-dev && rm -rf /var/lib/apt/lists/*
 COPY --from=uvbin /uv /uvx /usr/local/bin/.
 ENV UV_PYTHON_INSTALL_DIR=/app/code/python UV_PROJECT_ENVIRONMENT=/app/code/.venv UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
@@ -47,7 +47,7 @@ RUN /app/code/.venv/bin/python -m cognee.tasks.graph.gliner_demo.install
 # Upstream's test suite and its fixtures are not needed at runtime (11 MB).
 RUN rm -rf /app/code/cognee/tests
 
-FROM docker.io/cloudron/base:6.0.2@sha256:3b2c72e405f6e04abd52d22fc285e08710df9e6bdaef3c1850b0c27f00d5bc7b
+FROM docker.io/cloudron/base:6.0.3@sha256:ea744c8ea9444a4a04a5e73de8e9dff6e40c69f6c7d1992147e7674710d00979
 COPY --from=py /app/code /app/code
 COPY --from=ui /ui/.next/standalone /app/code/ui
 COPY --from=ui /ui/.next/static /app/code/ui/.next/static
